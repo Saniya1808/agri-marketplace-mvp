@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farmer Verification</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #f5f5f5; padding: 20px; }
+    .container { max-width: 600px; margin: 0 auto; }
+
+    header {
+      background: #34a853;
+      color: white;
+      padding: 14px 18px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 { font-size: 20px; }
+
+    .card {
+      background: white;
+      padding: 18px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .card h2 {
+      font-size: 18px;
+      margin-bottom: 10px;
+      color: #111827;
+    }
+    .help-text {
+      font-size: 13px;
+      color: #4b5563;
+      margin-bottom: 16px;
+    }
+    .form-group {
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 4px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 8px;
+      border-radius: 4px;
+      border: 1px solid #d1d5db;
+      font-size: 13px;
+    }
+    textarea { resize: vertical; min-height: 70px; }
+    button {
+      background: #34a853;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button:hover { background: #2d8659; }
+    .msg {
+      margin-top: 10px;
+      font-size: 13px;
+      display: none;
+    }
+    .msg.ok { color: #15803d; }
+    .msg.err { color: #b91c1c; }
+    a.back-link {
+      font-size: 13px;
+      color: #2563eb;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Farmer Verification</h1>
+      <a class="back-link" href="index.html">← Back to Login</a>
+    </header>
+
+    <div class="card">
+      <h2>Submit your details</h2>
+      <p class="help-text">
+        Please provide accurate information and upload your farming documents in a shared drive/folder.
+        Our admin will verify and then approve your account.
+      </p>
+
+      <form id="verifyForm">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="fullName" required>
+        </div>
+        <div class="form-group">
+          <label>Phone number</label>
+          <input type="tel" id="phone" required>
+        </div>
+        <div class="form-group">
+          <label>Email (same as login)</label>
+          <input type="email" id="email" required>
+        </div>
+        <div class="form-group">
+          <label>Aadhar Number</label>
+          <input type="text" id="aadhar" required>
+        </div>
+        <div class="form-group">
+          <label>Farming / Land Record ID</label>
+          <input type="text" id="farmId" required>
+        </div>
+        <div class="form-group">
+          <label>Link to document folder (Google Drive / others)</label>
+          <input type="url" id="docsLink" placeholder="https://drive.google.com/...">
+        </div>
+        <div class="form-group">
+          <label>Additional Info (crop type, land size, etc.)</label>
+          <textarea id="extra"></textarea>
+        </div>
+
+        <button type="submit">Submit for Verification</button>
+        <div id="msgOk" class="msg ok">Details submitted. Admin will review and approve.</div>
+        <div id="msgErr" class="msg err"></div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { firebaseConfig } from "./config.js";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const form = document.getElementById("verifyForm");
+    const okBox = document.getElementById("msgOk");
+    const errBox = document.getElementById("msgErr");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      okBox.style.display = "none";
+      errBox.style.display = "none";
+
+      const data = {
+        fullName: document.getElementById("fullName").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        aadhar: document.getElementById("aadhar").value.trim(),
+        farmId: document.getElementById("farmId").value.trim(),
+        docsLink: document.getElementById("docsLink").value.trim(),
+        extra: document.getElementById("extra").value.trim(),
+        createdAt: new Date(),
+        status: "pending",
+        farmerCode: ""      // admin will set this later in Firestore
+      };
+
+      if (!data.fullName || !data.email || !data.aadhar || !data.farmId) {
+        errBox.textContent = "Please fill all required fields.";
+        errBox.style.display = "block";
+        return;
+      }
+
+      try {
+        await addDoc(collection(db, "farmer_verifications"), data);
+        okBox.style.display = "block";
+        form.reset();
+      } catch (err) {
+        errBox.textContent = "Error submitting: " + err.message;
+        errBox.style.display = "block";
+      }
+    });
+  </script>
+</body>
+</html>

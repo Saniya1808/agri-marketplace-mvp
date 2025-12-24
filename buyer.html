@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buyer Dashboard</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  padding: 20px;
+  /* full‑screen farm image with dark overlay */
+  background:
+    linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.75)),
+    url("https://plus.unsplash.com/premium_photo-1661811677567-6f14477aa1fa?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8ZmFybXxlbnwwfHwwfHx8MA%3D%3D")
+      no-repeat center center fixed;
+  background-size: cover;
+}
+
+    .container {
+  max-width: 1100px;
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 16px;
+  backdrop-filter: blur(8px);
+}
+
+    header {
+      background: #4285f4; color: white; padding: 16px;
+      border-radius: 8px; margin-bottom: 20px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px;
+    }
+    header h1 { font-size: 22px; }
+    header button {
+      background: #ea4335; color: white; border: none;
+      padding: 8px 16px; border-radius: 4px; cursor: pointer;
+      font-weight: 600;
+    }
+    header button:hover { background: #d33c2d; }
+
+    .section-title { margin: 10px 0 15px; font-size: 18px; color: #333; }
+
+    /* Product grid */
+    .products-section {
+      background: transparent;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+    }
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+    }
+    .product-card {
+      background: #f9fafb;
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .product-img {
+      height: 120px;
+      background-size: cover;
+      background-position: center;
+    }
+    .product-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+    .product-name { font-weight: 700; color: #1f2933; }
+    .product-meta { font-size: 13px; color: #6b7280; }
+    .product-price { font-weight: 600; color: #16a34a; font-size: 14px; }
+    .product-actions {
+      margin-top: 8px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .qty-input {
+      width: 80px;
+      padding: 6px;
+      border-radius: 4px;
+      border: 1px solid #d1d5db;
+      font-size: 13px;
+    }
+    .small-input {
+      width: 110px;
+      padding: 6px;
+      border-radius: 4px;
+      border: 1px solid #d1d5db;
+      font-size: 13px;
+    }
+    .demand-btn {
+      flex: 1;
+      min-width: 120px;
+      background: #ea4335;
+      color: #fff;
+      border: none;
+      padding: 8px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .demand-btn:hover { background: #d33c2d; }
+
+    /* Demands list */
+    .demands-list {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .demand-card {
+      background: #f9f9f9;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-left: 4px solid #4285f4;
+      border-radius: 4px;
+    }
+    .demand-card h3 { margin-bottom: 4px; font-size: 16px; color: #111827; }
+    .demand-card p { color: #4b5563; font-size: 13px; margin-bottom: 2px; }
+    .status {
+      font-weight: bold;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      display: inline-block;
+      margin-top: 4px;
+    }
+    .status.open { background: #dcfce7; color: #166534; }
+    .status.matched { background: #dbeafe; color: #1d4ed8; }
+
+    @media (max-width: 600px) {
+      header { flex-direction: column; align-items: flex-start; }
+      header h1 { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>👥 Buyer Dashboard</h1>
+      <button onclick="logout()">Logout</button>
+    </header>
+
+    <!-- Ready-made products for quick demand -->
+    <section class="products-section">
+      <h2 class="section-title">Select Produce to Demand</h2>
+      <div class="product-grid" id="productGrid">
+        <div class="product-card" data-name="Tomatoes" data-price="16-18" data-category="Vegetable">
+          <div class="product-img" style="background-image:url('https://images.pexels.com/photos/8390/food-wood-tomatoes.jpg?auto=compress&cs=tinysrgb&w=600');"></div>
+          <div class="product-body">
+            <div class="product-name">Fresh Tomatoes</div>
+            <div class="product-meta">Grade A • Red • Ideal for retail & hotels</div>
+            <div class="product-price">Typical farm price: ₹16–18/kg</div>
+            <div class="product-actions">
+              <input class="qty-input" type="number" min="50" step="50" placeholder="Qty kg" />
+              <input class="small-input" type="text" placeholder="City" />
+              <button class="demand-btn">Demand</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="product-card" data-name="Potatoes" data-price="18-22" data-category="Vegetable">
+          <div class="product-img" style="background-image:url('https://images.pexels.com/photos/4110473/pexels-photo-4110473.jpeg?auto=compress&cs=tinysrgb&w=600');"></div>
+          <div class="product-body">
+            <div class="product-name">Premium Potatoes</div>
+            <div class="product-meta">Washed • Storage grade • Bulk orders</div>
+            <div class="product-price">Typical farm price: ₹18–22/kg</div>
+            <div class="product-actions">
+              <input class="qty-input" type="number" min="100" step="50" placeholder="Qty kg" />
+              <input class="small-input" type="text" placeholder="City" />
+              <button class="demand-btn">Demand</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="product-card" data-name="Bananas" data-price="20-26" data-category="Fruit">
+          <div class="product-img" style="background-image:url('https://images.pexels.com/photos/5945903/pexels-photo-5945903.jpeg?auto=compress&cs=tinysrgb&w=600');"></div>
+          <div class="product-body">
+            <div class="product-name">Banana (Cavendish)</div>
+            <div class="product-meta">Ripe • For retail & juice shops</div>
+            <div class="product-price">Typical farm price: ₹20–26 / dozen</div>
+            <div class="product-actions">
+              <input class="qty-input" type="number" min="5" step="5" placeholder="Dozens" />
+              <input class="small-input" type="text" placeholder="City" />
+              <button class="demand-btn">Demand</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="product-card" data-name="Onions" data-price="18-24" data-category="Vegetable">
+          <div class="product-img" style="background-image:url('https://images.pexels.com/photos/1438672/pexels-photo-1438672.jpeg?auto=compress&cs=tinysrgb&w=600');"></div>
+          <div class="product-body">
+            <div class="product-name">Red Onions</div>
+            <div class="product-meta">Medium size • Bag packed</div>
+            <div class="product-price">Typical farm price: ₹18–24/kg</div>
+            <div class="product-actions">
+              <input class="qty-input" type="number" min="100" step="50" placeholder="Qty kg" />
+              <input class="small-input" type="text" placeholder="City" />
+              <button class="demand-btn">Demand</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Buyer’s posted demands -->
+    <section class="demands-list">
+      <h2 class="section-title">Your Posted Demands</h2>
+      <div id="demandsList"></div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getAuth, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      query,
+      where,
+      getDocs
+      // NOTE: not importing serverTimestamp to avoid version mismatch issues
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { firebaseConfig } from "./config.js";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Logout
+    window.logout = () => {
+      signOut(auth).then(() => {
+        window.location.href = "index.html";
+      });
+    };
+
+    // Attach click handlers to product cards
+    function setupProductButtons(user) {
+      const cards = document.querySelectorAll(".product-card");
+      cards.forEach((card) => {
+        const btn = card.querySelector(".demand-btn");
+        const qtyInput = card.querySelector(".qty-input");
+        const cityInput = card.querySelector(".small-input");
+
+        btn.addEventListener("click", async () => {
+          if (!user) {
+            alert("Please login again.");
+            return;
+          }
+
+          const qty = qtyInput.value.trim();
+          const city = cityInput.value.trim();
+          if (!qty || !city) {
+            alert("Please enter quantity and city.");
+            return;
+          }
+
+          const cropName = card.dataset.name;
+          const priceRange = card.dataset.price;
+
+          try {
+            await addDoc(collection(db, "demands"), {
+              crop: cropName,
+              quantity: qty,
+              priceRange: priceRange,
+              location: city,
+              category: card.dataset.category,
+              buyerId: user.uid,
+              buyerEmail: user.email,
+              createdAt: new Date(),   // simpler than serverTimestamp for now
+              status: "open"
+            });
+            alert("✅ Demand posted for " + cropName);
+            qtyInput.value = "";
+            cityInput.value = "";
+            await loadDemands(user);
+          } catch (err) {
+            console.error("Error posting demand", err);
+            alert("Error posting demand: " + err.message);
+          }
+        });
+      });
+    }
+
+    // Load buyer's demands
+    async function loadDemands(user) {
+      if (!user) return;
+
+      try {
+        const q = query(collection(db, "demands"), where("buyerId", "==", user.uid));
+        const snapshot = await getDocs(q);
+
+        let html = "";
+        snapshot.forEach((doc) => {
+          const d = doc.data();
+          html += `
+            <div class="demand-card">
+              <h3>${d.crop}</h3>
+              <p><strong>Quantity:</strong> ${d.quantity}</p>
+              <p><strong>Price Range:</strong> ₹${d.priceRange}</p>
+              <p><strong>Location:</strong> ${d.location}</p>
+              <span class="status ${d.status || "open"}">
+                ${(d.status || "open").toUpperCase()}
+              </span>
+            </div>
+          `;
+        });
+
+        document.getElementById("demandsList").innerHTML =
+          html || "<p style='font-size:13px;color:#6b7280;'>No demands posted yet</p>";
+      } catch (err) {
+        console.error("Error loading demands", err);
+        document.getElementById("demandsList").innerHTML =
+          "<p style='font-size:13px;color:#b91c1c;'>Error loading demands.</p>";
+      }
+    }
+
+    // Wait for auth, then wire everything
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        window.location.href = "index.html";
+        return;
+      }
+      setupProductButtons(user);
+      loadDemands(user);
+    });
+  </script>
+</body>
+</html>

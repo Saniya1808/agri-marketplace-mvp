@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Agri Marketplace</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+       body {
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  padding: 20px;
+  /* full‑screen farm image with dark overlay */
+  background:
+    linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.75)),
+    url("https://plus.unsplash.com/premium_photo-1661811677567-6f14477aa1fa?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8ZmFybXxlbnwwfHwwfHx8MA%3D%3D")
+      no-repeat center center fixed;
+  background-size: cover;
+}
+
+    .container {
+  max-width: 1100px;
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 16px;
+  backdrop-filter: blur(8px);
+}
+
+    header {
+      background: #111827;
+      color: white;
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    header h1 { font-size: 22px; }
+    header button {
+      background: #ef4444;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    header button:hover { background: #dc2626; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .card h2 { font-size: 16px; margin-bottom: 8px; color: #111827; }
+    .big-number { font-size: 24px; font-weight: 700; color: #2563eb; }
+    .label { font-size: 13px; color: #6b7280; }
+
+    .list-section { margin-top: 10px; }
+    .list-section h2 { font-size: 18px; margin-bottom: 10px; color: #111827; }
+    .item {
+      background: #f9fafb;
+      padding: 10px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+      border-left: 4px solid #4b5563;
+      font-size: 13px;
+    }
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .item-title { font-weight: 600; color: #111827; }
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      color: #111827;
+    }
+    .item p { margin-bottom: 2px; color: #4b5563; }
+
+    .danger-btn {
+      background: #ef4444;
+      color: white;
+      border: none;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+    .danger-btn:hover { background: #dc2626; }
+
+    /* small admin login panel */
+    .admin-login {
+      max-width: 360px;
+      margin: 40px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .admin-login h2 { font-size: 18px; margin-bottom: 10px; color: #111827; }
+    .admin-login label { display: block; font-size: 13px; margin-bottom: 4px; color: #374151; }
+    .admin-login input {
+      width: 100%;
+      padding: 8px;
+      border-radius: 4px;
+      border: 1px solid #d1d5db;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .admin-login button {
+      width: 100%;
+      background: #111827;
+      color: white;
+      border: none;
+      padding: 8px 0;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .admin-login button:hover { background: #1f2937; }
+    .admin-error {
+      color: #b91c1c;
+      font-size: 13px;
+      margin-top: 6px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🛠 Admin Dashboard</h1>
+      <button onclick="window.location.href='index.html'">Back to Login</button>
+    </header>
+
+    <p style="margin-bottom:16px;font-size:13px;color:#4b5563;">
+      Only the system administrator can access this page to verify real farmers and monitor marketplace activity.
+    </p>
+
+    <!-- admin login box (shown first) -->
+    <div class="admin-login" id="adminLoginBox">
+      <h2>Administrator Login</h2>
+      <label>Email</label>
+      <input type="email" id="adminEmail" placeholder="Admin email">
+      <label>Password</label>
+      <input type="password" id="adminPassword" placeholder="Admin password">
+      <button id="adminLoginBtn">Login as Admin</button>
+      <div class="admin-error" id="adminError"></div>
+    </div>
+
+    <!-- Real dashboard, hidden until admin logs in -->
+    <div id="adminContent" style="display:none;">
+      <section class="summary-grid">
+        <div class="card">
+          <h2>Total Demands</h2>
+          <div class="big-number" id="totalDemands">0</div>
+          <div class="label">All buyer demand requests</div>
+        </div>
+        <div class="card">
+          <h2>Total Responses</h2>
+          <div class="big-number" id="totalResponses">0</div>
+          <div class="label">Farmer offers to demands</div>
+        </div>
+        <div class="card">
+          <h2>Buyer Accounts</h2>
+          <div class="big-number" id="buyerCount">–</div>
+          <div class="label">Approx. from demands</div>
+        </div>
+        <div class="card">
+          <h2>Farmer Accounts</h2>
+          <div class="big-number" id="farmerCount">–</div>
+          <div class="label">Approx. from responses</div>
+        </div>
+      </section>
+
+      <section class="card list-section">
+        <h2>Latest Demands</h2>
+        <div id="demandsList"></div>
+      </section>
+
+      <section class="card list-section" style="margin-top:16px;">
+        <h2>Latest Farmer Responses</h2>
+        <div id="responsesList"></div>
+      </section>
+
+      <!-- NEW: New Farmers section -->
+      <section class="card list-section" style="margin-top:16px;">
+        <h2>New Farmers (Verification)</h2>
+        <div id="newFarmersList"></div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      getDocs,
+      limit,
+      orderBy,
+      query,
+      deleteDoc,
+      doc
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { firebaseConfig } from "./config.js";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const ADMIN_EMAIL = "manersaniya994@gmail.com";
+    const ADMIN_PASSWORD = "Sanu#1801";
+
+    const loginBox = document.getElementById("adminLoginBox");
+    const adminContent = document.getElementById("adminContent");
+    const adminError = document.getElementById("adminError");
+
+    document.getElementById("adminLoginBtn").addEventListener("click", () => {
+      const email = document.getElementById("adminEmail").value.trim();
+      const pass = document.getElementById("adminPassword").value;
+
+      if (email === ADMIN_EMAIL && pass === ADMIN_PASSWORD) {
+        loginBox.style.display = "none";
+        adminContent.style.display = "block";
+        adminError.style.display = "none";
+        loadSummary();
+        loadLatestDemands();
+        loadLatestResponses();
+        loadNewFarmers();      // new
+      } else {
+        adminError.textContent = "Invalid admin email or password.";
+        adminError.style.display = "block";
+      }
+    });
+
+    async function loadSummary() {
+      const demandSnap = await getDocs(collection(db, "demands"));
+      const responseSnap = await getDocs(collection(db, "responses"));
+
+      document.getElementById("totalDemands").textContent = demandSnap.size;
+      document.getElementById("totalResponses").textContent = responseSnap.size;
+
+      const buyers = new Set();
+      demandSnap.forEach(d => buyers.add(d.data().buyerEmail));
+      const farmers = new Set();
+      responseSnap.forEach(r => farmers.add(r.data().farmerEmail));
+
+      document.getElementById("buyerCount").textContent = buyers.size || 0;
+      document.getElementById("farmerCount").textContent = farmers.size || 0;
+    }
+
+    async function loadLatestDemands() {
+      const q = query(
+        collection(db, "demands"),
+        orderBy("createdAt", "desc"),
+        limit(10)
+      );
+      const snap = await getDocs(q);
+      let html = "";
+      snap.forEach((docSnap) => {
+        const d = docSnap.data();
+        html += `
+          <div class="item">
+            <div class="item-header">
+              <span class="item-title">${d.crop || "Unknown crop"}</span>
+              <span>
+                <span class="badge">${d.status || "open"}</span>
+                <button class="danger-btn" onclick="deleteDemand('${docSnap.id}')">Delete</button>
+              </span>
+            </div>
+            <p><strong>Qty:</strong> ${d.quantity || "-"} | <strong>Price:</strong> ₹${d.priceRange || "-"}</p>
+            <p><strong>Location:</strong> ${d.location || "-"} | <strong>Buyer:</strong> ${d.buyerEmail || "-"}</p>
+          </div>
+        `;
+      });
+      document.getElementById("demandsList").innerHTML =
+        html || "<p style='font-size:13px;color:#6b7280;'>No demands yet.</p>";
+    }
+
+    async function loadLatestResponses() {
+      const q = query(
+        collection(db, "responses"),
+        orderBy("createdAt", "desc"),
+        limit(10)
+      );
+      const snap = await getDocs(q);
+      let html = "";
+      snap.forEach((docSnap) => {
+        const r = docSnap.data();
+        html += `
+          <div class="item">
+            <div class="item-header">
+              <span class="item-title">Response to ${r.demandId}</span>
+              <span class="badge">Farmer</span>
+            </div>
+            <p><strong>Farmer:</strong> ${r.farmerEmail || "-"}</p>
+            <p><strong>Qty:</strong> ${r.farmerQuantity || "-"} | <strong>Price:</strong> ₹${r.farmerPrice || "-"}</p>
+          </div>
+        `;
+      });
+      document.getElementById("responsesList").innerHTML =
+        html || "<p style='font-size:13px;color:#6b7280;'>No responses yet.</p>";
+    }
+
+    // NEW: list of farmer_verifications
+    async function loadNewFarmers() {
+      const snap = await getDocs(collection(db, "farmer_verifications"));
+      let html = "";
+      snap.forEach((docSnap) => {
+        const f = docSnap.data();
+        html += `
+          <div class="item">
+            <div class="item-header">
+              <span class="item-title">${f.fullName || "Unknown farmer"}</span>
+              <span class="badge">${f.status || "pending"}</span>
+            </div>
+            <p><strong>Email:</strong> ${f.email || "-"}</p>
+            <p><strong>Aadhar:</strong> ${f.aadhar || "-"}</p>
+            <p><strong>Farm ID:</strong> ${f.farmId || "-"}</p>
+            <p><strong>Docs link:</strong> ${f.docsLink ? `<a href="${f.docsLink}" target="_blank">Open</a>` : "-"}</p>
+            <p><strong>Extra info:</strong> ${f.extra || "-"}</p>
+            <p><strong>Farmer Code (for login):</strong> ${f.farmerCode || "(set in Firestore)"}</p>
+          </div>
+        `;
+      });
+      document.getElementById("newFarmersList").innerHTML =
+        html || "<p style='font-size:13px;color:#6b7280;'>No new farmers yet.</p>";
+    }
+
+    window.deleteDemand = async (id) => {
+      if (!confirm("Delete this demand?")) return;
+      await deleteDoc(doc(db, "demands", id));
+      await loadSummary();
+      await loadLatestDemands();
+    };
+  </script>
+</body>
+</html>

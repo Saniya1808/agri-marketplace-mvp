@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agri Marketplace - Login</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* Animated green grid background */
+    body {
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(to bottom, #001a00 0%, #00ff40 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    body::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(#00ff80 1px, transparent 1px),
+        linear-gradient(90deg, #00ff80 1px, transparent 1px);
+      background-size: 30px 30px;
+      opacity: 0.25;
+      animation: gridMove 6s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes gridMove {
+      from { transform: translateY(0); }
+      to   { transform: translateY(30px); }
+    }
+
+    /* Top-right admin badge */
+    .top-bar {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      z-index: 2;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .admin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.6);
+      background: rgba(15,23,42,0.9);
+      color: #e5e7eb;
+      font-size: 12px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+      backdrop-filter: blur(8px);
+    }
+    .admin-pill span.icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 30% 30%, #22c55e, #14532d);
+      color: white;
+      font-size: 11px;
+    }
+    .admin-pill:hover {
+      border-color: #22c55e;
+      color: #bbf7d0;
+    }
+
+    /* Login card */
+    .login-container {
+      position: relative;
+      z-index: 1;
+      background: transparent;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+      width: 100%;
+      max-width: 420px;
+    }
+
+    h1 { text-align: center; margin-bottom: 30px; color: white; }
+    .form-group { margin-bottom: 20px; }
+    label { display: block; margin-bottom: 8px; font-weight: bold; color: white; }
+    input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    input:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 1px #2563eb33;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background: peachpuff;
+      color: black;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+    button:hover { background: #d33c2d; }
+    button:active { transform: translateY(1px); }
+
+    .role-selector { display: flex; gap: 10px; margin-bottom: 10px; }
+    .role-btn {
+      flex: 1;
+      padding: 10px;
+      border: 2px solid #e5e7eb;
+      border-radius: 999px;
+      background: #f9fafb;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+      color: #4b5563;
+      transition: all 0.2s;
+    }
+    .role-btn.active {
+      border-color: #2563eb;
+      background: #e0edff;
+      color: #1d4ed8;
+    }
+
+    .error { color: #b91c1c; font-size: 13px; margin-top: 10px; display: none; }
+    .success { color: #15803d; font-size: 13px; margin-top: 10px; display: none; }
+
+    .subtitle {
+      font-size: 12px;
+      text-align: center;
+      color: #6b7280;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 480px) {
+      .login-container { margin: 0 16px; padding: 28px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Admin badge in top-right -->
+  <div class="top-bar">
+    <div class="admin-pill" onclick="window.location.href='admin.html'">
+      <span class="icon">A</span>
+      <span>Admin Panel</span>
+    </div>
+  </div>
+
+  <div class="login-container">
+    <h1>🌾 Agri Marketplace</h1>
+    <p class="subtitle" style="color: whitesmoke;">Demand‑driven agri trading for buyers & farmers</p>
+
+    <div class="role-selector">
+      <button class="role-btn active" id="buyerRole">👥 Buyer</button>
+      <button class="role-btn" id="farmerRole">🌾 Farmer</button>
+    </div>
+
+        <!-- hint only for farmers -->
+    <p id="farmerVerifyHint"
+       style="display:none;font-size:12px;color:#e5e7eb;text-align:center;margin-bottom:12px;">
+      New farmer? <a href="farmer-verify.html" style="color:#fde68a;text-decoration:none;">
+        Submit verification form
+      </a>
+    </p>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="email" required>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="password" required>
+      </div>
+      <!-- new: Farmer ID field -->
+      <div class="form-group" id="farmerCodeGroup" style="display:none;">
+        <label>Farmer ID (given by admin)</label>
+        <input type="text" id="farmerCode">
+      </div>
+      <button type="submit">Login</button>
+      <button type="button" id="signupBtn">Create Account</button>
+      <button type="button" id="googleLogin" style="background:#2563eb;">
+        Continue with Google
+      </button>
+    </form>
+
+    <div class="error" id="error"></div>
+    <div class="success" id="success"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      GoogleAuthProvider,
+      signInWithPopup
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      query,
+      where,
+      getDocs
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { firebaseConfig } from "./config.js";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+    const db = getFirestore(app);
+
+    let selectedRole = "buyer";
+
+    const buyerBtn = document.getElementById("buyerRole");
+    const farmerBtn = document.getElementById("farmerRole");
+    const verifyHint = document.getElementById("farmerVerifyHint");
+    const farmerCodeGroup = document.getElementById("farmerCodeGroup");
+
+    buyerBtn.addEventListener("click", () => {
+      selectedRole = "buyer";
+      buyerBtn.classList.add("active");
+      farmerBtn.classList.remove("active");
+      verifyHint.style.display = "none";
+      farmerCodeGroup.style.display = "none";
+    });
+
+    farmerBtn.addEventListener("click", () => {
+      selectedRole = "farmer";
+      farmerBtn.classList.add("active");
+      buyerBtn.classList.remove("active");
+      verifyHint.style.display = "block";
+      farmerCodeGroup.style.display = "block";
+    });
+
+    const errorBox = document.getElementById("error");
+    const successBox = document.getElementById("success");
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.style.display = "block";
+    }
+    function clearMessages() {
+      errorBox.style.display = "none";
+      successBox.style.display = "none";
+    }
+
+    // LOGIN with Farmer ID check
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearMessages();
+
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const farmerCode = document.getElementById("farmerCode").value.trim();
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+
+        if (selectedRole === "buyer") {
+          window.location.href = "buyer.html";
+          return;
+        }
+
+        // farmer role
+        if (!farmerCode) {
+          showError("Please enter your Farmer ID (provided by admin).");
+          return;
+        }
+
+        const q = query(
+  collection(db, "farmer_verifications"),
+  where("email", "==", email),
+  where("status", "==", "verified"),
+  where("farmId", "==", farmerCode)
+);
+
+        const snap = await getDocs(q);
+
+        if (snap.empty) {
+          showError("Your farmer verification is not approved or Farmer ID is wrong.");
+          return;
+        }
+
+        window.location.href = "farmer.html";
+      } catch (err) {
+        showError(err.message);
+      }
+    });
+
+    // SIGNUP (unchanged)
+    document.getElementById("signupBtn").addEventListener("click", () => {
+      clearMessages();
+
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+
+      if (!email || !password) {
+        showError("Please fill all fields");
+        return;
+      }
+
+      createUserWithEmailAndPassword(auth, email, password)
+        .then(() => {
+          successBox.textContent = "Account created! Now login.";
+          successBox.style.display = "block";
+        })
+        .catch((error) => {
+          showError(error.message);
+        });
+    });
+
+    // GOOGLE SIGN-IN (kept simple: no farmer code check for demo)
+    document.getElementById("googleLogin").addEventListener("click", () => {
+      clearMessages();
+
+      signInWithPopup(auth, provider)
+        .then(() => {
+          const redirectPage = selectedRole === "buyer" ? "buyer.html" : "farmer.html";
+          window.location.href = redirectPage;
+        })
+        .catch((error) => {
+          showError(error.message);
+        });
+    });
+  </script>
+  
+</body>
+</html>
